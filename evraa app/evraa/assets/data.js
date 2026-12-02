@@ -46,6 +46,13 @@ const SCHOOLS = [
   ['Rafael Lentejas Memorial School of Fisheries', 12.0940804, 124.5015128],
 ];
 
+// Billeting assignments: who stays where. Delegation (as in DELEGATIONS, so "my delegation" can find its school, or any
+// other group such as the Regional Office), then the school's name exactly as in SCHOOLS. Add a line as each one is set.
+const BILLETS = [
+  ['Calbayog City', 'Oquendo National High School'],
+  ['Regional Office', 'Calbayog City National High School'],
+];
+
 // Acknowledgement carousel on the Home page: name, logo file in evraa/images/Acknowledgement.
 // To add one: put its logo in that folder (a small copy, e.g. a .webp about 360 px wide, loads fastest) and add a line here. They are shown in this order.
 // Blank "Your logo here" tiles shown between the logos, for sponsors still to come (0 to show none)
