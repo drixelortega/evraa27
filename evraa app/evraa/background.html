@@ -15,6 +15,217 @@
   <link rel="icon" href="../evraa/images/icons/favicon-32.png" sizes="32x32">
   <link rel="icon" href="../evraa/images/icons/icon-192.png" sizes="192x192">
   <link rel="stylesheet" href="assets/site.css?v=20261125b">
+
+  <!-- Hides the hero text only until GSAP plays it in. If the animation libraries never load (no signal), the text shows after 2.5 s anyway. -->
+  <script>
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+      var html = document.documentElement;
+      html.classList.add('motion-pending');
+      setTimeout(function () { html.classList.remove('motion-pending'); }, 2500);
+    })();
+  </script>
+
+  <!-- Tailwind (Play CDN): utilities carry the "tw-" prefix and its reset is off, so the shared site.css (header, tab bar, footer) is untouched.
+       The page's structure (grids, timeline, pinned showcase) is in the <style> below, so the page still lays out if Tailwind cannot load offline. -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    if (window.tailwind) tailwind.config = { prefix: 'tw-', corePlugins: { preflight: false } };
+  </script>
+
+  <style>
+    /* ---------- Lenis (smooth scrolling) ---------- */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    .lenis.lenis-stopped { overflow: hidden; }
+
+    /* ---------- Page frame ---------- */
+    body[data-page="background"] { overflow-x: clip; }
+    .story { --gutter: 40px; }
+    @media (max-width: 600px) { .story { --gutter: 16px; } }
+    /* The site's own "rise in" entry animation is replaced by the GSAP choreography when it runs */
+    html.has-motion .story.enter > * { animation: none; }
+
+    /* Sticky header with a reading-progress line (the header itself is drawn by site.js) */
+    .topbar.is-sticky {
+      position: sticky; top: 0; z-index: 20;
+      margin-inline: calc(50% - 50vw);
+      padding: 14px max(var(--gutter, 40px), calc((100vw - 1120px) / 2)) 14px;
+      background: color-mix(in srgb, var(--paper) 84%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    }
+    @media (max-width: 600px) { .topbar.is-sticky { padding-inline: 16px; padding-block: 10px; } }
+    .read-progress { position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; overflow: hidden; pointer-events: none; }
+    .read-progress span { display: block; height: 100%; background: var(--spectrum); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+
+    .bleed { margin-inline: calc(50% - 50vw); padding-inline: max(var(--gutter), calc((100vw - 1120px) / 2)); }
+
+    .kicker { display: inline-flex; align-items: center; gap: 10px; }
+    .kicker::before { width: 28px; height: 3px; border-radius: 3px; background: var(--spectrum); content: ""; }
+    .display { margin: 0; color: var(--heading); font-weight: 850; letter-spacing: -.035em; line-height: .92; }
+    .sec-title { margin: 10px 0 0; color: var(--heading); font-size: clamp(30px, 4.6vw, 56px); font-weight: 850; letter-spacing: -.03em; line-height: 1.02; }
+    .sec-lead { max-width: 680px; margin: 16px 0 0; color: var(--muted); font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; }
+
+    /* Masked text: each word slides up from behind its line */
+    .line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+    .word { display: inline-block; will-change: transform; }
+    html.motion-pending .hero .word, html.motion-pending .hero [data-fade] { opacity: 0; }
+
+    /* ---------- 1. Hero ---------- */
+    .hero { position: relative; isolation: isolate; display: flex; min-height: calc(92svh - var(--hdr, 120px)); flex-direction: column; justify-content: center; padding-block: 56px 72px; }
+    .hero .page-head { padding: 0; }
+    .hero h2.display { margin-top: 18px; font-size: clamp(56px, 11.5vw, 168px); }
+    .hero .accent-word { background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero .section-lead { max-width: 620px; margin-top: 26px; color: var(--ink-2); font-size: clamp(17px, 1.7vw, 21px); line-height: 1.55; }
+    .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .hero-bg > * { position: absolute; will-change: transform; }
+    .bg-27 { right: -2vw; bottom: -6vw; color: transparent; font-size: clamp(220px, 40vw, 560px); font-weight: 900; letter-spacing: -.06em; line-height: .8; -webkit-text-stroke: 2px color-mix(in srgb, var(--heading) 12%, transparent); }
+    .bg-rings { top: 6%; right: 8%; width: clamp(180px, 26vw, 360px); color: var(--teal); opacity: .5; }
+    .bg-stripes { top: -10%; left: 38%; width: 46vw; height: 140%; background: repeating-linear-gradient(115deg, transparent 0 44px, color-mix(in srgb, var(--gold) 14%, transparent) 44px 48px); transform: skewX(-12deg); opacity: .8; -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); }
+    .bg-dots { bottom: 10%; left: -2%; width: 220px; height: 160px; background-image: radial-gradient(color-mix(in srgb, var(--green) 35%, transparent) 1.6px, transparent 1.8px); background-size: 18px 18px; }
+    .bg-lane { left: 0; bottom: 18%; width: 60vw; height: 2px; background: var(--spectrum); opacity: .45; transform-origin: 0 50%; }
+    .scroll-cue { display: inline-flex; align-items: center; gap: 12px; margin-top: 44px; color: var(--muted); font-size: 13px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .scroll-cue i { position: relative; display: block; width: 2px; height: 42px; overflow: hidden; border-radius: 2px; background: var(--line); }
+    .scroll-cue i::after { position: absolute; inset: 0; background: var(--flame); content: ""; animation: cue 1.8s cubic-bezier(.6,0,.2,1) infinite; }
+    @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+    /* ---------- 2. Overview bento ---------- */
+    .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+    .bento-card { position: relative; overflow: hidden; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+    .bento-card.span-4 { grid-column: span 4; }
+    .bento-card.span-2 { grid-column: span 2; }
+    .bento-card.span-3 { grid-column: span 3; }
+    .bento .intro { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.4; letter-spacing: -.01em; }
+    .bento-card .label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .bento-card .big { display: block; margin-top: 10px; color: var(--heading); font-size: clamp(28px, 3.2vw, 42px); font-weight: 850; letter-spacing: -.03em; line-height: 1.02; }
+    .bento-card.is-dark { border-color: transparent; background: var(--forest); color: #e9f3ec; }
+    .bento-card.is-dark .label { color: color-mix(in srgb, var(--leaf) 80%, #fff); }
+    .bento-card.is-dark .big { color: #fff; }
+    .bento-card.is-dark::after { position: absolute; right: -40px; bottom: -40px; width: 160px; height: 160px; border: 22px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 50%; content: ""; }
+    .bento-card .quote-bar { position: absolute; top: 28px; bottom: 28px; left: 0; width: 5px; border-radius: 0 4px 4px 0; background: var(--gold); }
+    .cities { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin-top: 14px; }
+    .cities strong { color: var(--heading); font-size: clamp(22px, 2.4vw, 30px); font-weight: 850; letter-spacing: -.02em; line-height: 1.05; }
+    .cities .amp { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--tint-2); color: var(--flame-ink); font-weight: 900; }
+
+    /* ---------- 3. Theme timeline ---------- */
+    .tl { position: relative; display: grid; gap: clamp(28px, 6vh, 64px); margin-top: 56px; padding-block: 12px; }
+    .tl-track, .tl-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; border-radius: 3px; }
+    .tl-track { background: var(--line); }
+    .tl-fill { background: linear-gradient(180deg, var(--sky), var(--gold) 50%, var(--flame)); transform: scaleY(0); transform-origin: 50% 0; will-change: transform; }
+    html:not(.has-motion) .tl-fill { transform: none; }
+    .tl-item { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+    .tl-item:nth-child(even) .tl-card { grid-column: 1; grid-row: 1; }
+    .tl-item:nth-child(odd) .tl-card { grid-column: 2; }
+    .tl-item:nth-child(odd) .tl-num { grid-column: 1; grid-row: 1; justify-self: end; }
+    .tl-item:nth-child(even) .tl-num { grid-column: 2; }
+    .tl-node { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 3px solid var(--line-strong); border-radius: 50%; background: var(--paper); transition: border-color .4s, transform .4s; }
+    .tl-node::after { position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); content: ""; transform: scale(0); transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
+    .tl-item.is-lit .tl-node { border-color: var(--accent); transform: scale(1.15); }
+    .tl-item.is-lit .tl-node::after { transform: scale(1); }
+    html:not(.has-motion) .tl-node { border-color: var(--accent); }
+    html:not(.has-motion) .tl-node::after { transform: scale(1); }
+    .tl-num { color: transparent; font-size: clamp(80px, 12vw, 170px); font-weight: 900; letter-spacing: -.06em; line-height: .8; -webkit-text-stroke: 2px var(--accent); }
+    .tl-item .pillar { padding: 30px 30px 28px; border-radius: 22px; }
+    .tl-item .pillar h3 { font-size: clamp(24px, 2.6vw, 34px); font-weight: 850; letter-spacing: -.02em; }
+    .tl-item .pillar p { font-size: 16px; line-height: 1.6; }
+    .tl-item:nth-child(1) { --accent: var(--sky); }
+    .tl-item:nth-child(2) { --accent: var(--gold); }
+    .tl-item:nth-child(3) { --accent: var(--flame); }
+    .tl-card { will-change: transform, opacity; }
+
+    /* ---------- 4. Pinned logo showcase ---------- */
+    .showcase { position: relative; }
+    .showcase-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(28px, 5vw, 72px); }
+    .logo-stage { position: relative; display: grid; place-items: center; }
+    .logo-stage .logo-wrap { position: relative; z-index: 1; width: min(100%, 360px); padding: 26px; border-radius: 28px; }
+    .logo-ring { position: absolute; z-index: 0; width: min(118%, 460px); aspect-ratio: 1; color: var(--step-accent, var(--teal)); transition: color .5s; will-change: transform; }
+    .step-meta { display: flex; align-items: center; gap: 16px; margin-top: 26px; }
+    .step-count { color: var(--heading); font-size: 14px; font-weight: 850; font-variant-numeric: tabular-nums; letter-spacing: .1em; }
+    .step-bars { display: flex; flex: 1; gap: 6px; max-width: 260px; }
+    .step-bars span { position: relative; height: 4px; flex: 1; overflow: hidden; border-radius: 4px; background: var(--line); }
+    .step-bars span::after { position: absolute; inset: 0; background: var(--bar, var(--green)); content: ""; transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.2,.75,.2,1); }
+    .step-bars span.is-on::after { transform: scaleX(1); }
+    .showcase .elements { grid-template-columns: 1fr; gap: 14px; margin-top: 26px; }
+    .showcase .element { position: relative; padding: 22px 24px 22px 28px; border-radius: 18px; }
+    .showcase .element::before { position: absolute; top: 20px; bottom: 20px; left: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); content: ""; }
+    .element .el-num { display: block; margin-bottom: 6px; color: var(--accent); font-size: 12px; font-weight: 850; letter-spacing: .14em; }
+    /* Desktop with motion: the four elements stack in one place and the scroll steps through them while the section is pinned */
+    .elements.is-stacked { display: grid; }
+    .elements.is-stacked .element { grid-area: 1 / 1; padding: clamp(26px, 3vw, 40px); will-change: transform, opacity; }
+    .elements.is-stacked .element h3 { font-size: clamp(26px, 2.8vw, 38px); font-weight: 850; letter-spacing: -.02em; line-height: 1.1; }
+    .elements.is-stacked .element p { font-size: 17px; line-height: 1.65; }
+    .elements.is-stacked .swatch { width: 18px; height: 18px; border-radius: 5px; }
+    html:not(.has-motion) .step-meta { display: none; }
+
+    /* ---------- Gallery ---------- */
+    .story .gallery { gap: 20px; margin-top: 40px; }
+    .story .card { border-radius: 22px; will-change: clip-path; }
+    .story .card a { overflow: hidden; }
+    .story .card img { transform-origin: 50% 60%; will-change: transform; transition: filter .3s; }
+    .story .card a:hover img { filter: saturate(1.12); }
+    .mascot-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; grid-column: 1 / -1; }
+    .mascot-head strong { color: var(--heading); font-size: clamp(20px, 2vw, 24px); font-weight: 850; letter-spacing: -.01em; }
+    .mascot-head span { color: var(--muted); font-size: 15px; }
+    .card.mascot img { background: #fff; }
+    .card.mascot strong { font-size: clamp(24px, 2.4vw, 30px); font-weight: 850; letter-spacing: -.02em; }
+    .card.mascot .mascot-city { display: inline-block; margin-bottom: 6px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: color-mix(in srgb, var(--accent) 70%, var(--ink)); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .card.mascot p { margin: 8px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+
+    /* ---------- 5. Closing call to action ---------- */
+    .finale { position: relative; overflow: hidden; margin-top: clamp(72px, 12vh, 140px); padding: clamp(64px, 12vh, 120px) clamp(24px, 6vw, 80px); border-radius: 32px; background: var(--forest); color: #e9f3ec; will-change: clip-path; }
+    .finale::before { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(255,255,255,.035) 60px 64px); content: ""; }
+    .finale .eyebrow { color: var(--gold); }
+    .finale-title { position: relative; margin: 18px 0 0; color: #fff; font-size: clamp(44px, 8vw, 116px); font-weight: 900; letter-spacing: -.045em; line-height: .95; }
+    .finale-title .line:nth-child(2) .word { color: var(--gold); }
+    .finale-title .line:nth-child(3) .word { background: linear-gradient(90deg, var(--gold), var(--flame)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .finale-links { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 48px 0 0; padding: 0; list-style: none; }
+    .finale-links a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: rgba(255,255,255,.04); color: #fff; font-size: 16px; font-weight: 800; text-decoration: none; transition: background .2s, border-color .2s, transform .2s; }
+    .finale-links a span { color: var(--gold); transition: transform .2s; }
+    .finale-links a:hover { border-color: var(--gold); background: rgba(255,255,255,.09); }
+    .finale-links a:hover span { transform: translateX(4px); }
+    .finale-links a:focus-visible, .to-top:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .to-top { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-top: 32px; padding: 0; border: 0; background: none; color: color-mix(in srgb, #fff 70%, transparent); font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+    .to-top:hover { color: #fff; }
+
+    /* ---------- Spacing between chapters ---------- */
+    .chapter { padding-block: clamp(64px, 12vh, 128px) 0; }
+    .chapter > .section-head { margin: 0; }
+
+    /* ---------- Tablets and phones ---------- */
+    @media (max-width: 860px) {
+      .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-card.span-4, .bento-card.span-3 { grid-column: 1 / -1; }
+      .bento-card.span-2 { grid-column: span 1; }
+      .showcase-inner { grid-template-columns: 1fr; }
+      .logo-stage .logo-wrap { width: min(62vw, 240px); padding: 18px; }
+      .logo-ring { width: min(84vw, 320px); }
+      .tl-track, .tl-fill, .tl-node { left: 14px; }
+      .tl-item { grid-template-columns: 1fr; gap: 10px; padding-left: 46px; }
+      .tl-item .tl-card, .tl-item .tl-num { grid-column: 1 !important; grid-row: auto !important; justify-self: start !important; }
+      .tl-num { font-size: 64px; }
+      .tl-node { top: 28px; }
+    }
+    @media (max-width: 600px) {
+      .hero { min-height: auto; padding-block: 32px 48px; }
+      .bento { gap: 12px; }
+      .bento-card { padding: 22px; border-radius: 18px; }
+      .bento-card.span-2 { grid-column: 1 / -1; }
+      .bento-card .quote-bar { top: 22px; bottom: 22px; }
+      .cities { grid-template-columns: 1fr; gap: 6px; }
+      .cities .amp { width: 30px; height: 30px; font-size: 14px; }
+      .tl-item .pillar { padding: 22px 20px; }
+      .finale { border-radius: 24px; }
+      .finale-links { grid-template-columns: 1fr; }
+      .scroll-cue { margin-top: 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-cue i::after { animation: none; }
+      .word, .tl-card, .story .card, .story .card img, .finale { will-change: auto; }
+    }
+  </style>
 </head>
 <!-- Background: the theme, the logo, and the mascots, medals and trophies (the billeting schools are on billeting.html) -->
 <body data-page="background" data-root="../">
@@ -23,91 +234,375 @@
     <script>document.write('<script src="assets/data-live.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
     <script src="assets/site.js?v=20261125b"></script>
 
-    <section class="page" aria-labelledby="background-title">
-      <div class="page-head">
-        <div class="eyebrow">About the games</div>
-        <h2 id="background-title">About EVRAA 2027</h2>
-        <p class="section-lead">The Eastern Visayas Regional Athletic Association meet, March 31 – April 5, 2027, hosted by Calbayog City and Catbalogan City.</p>
-      </div>
+    <section class="page story" aria-labelledby="background-title">
 
-      <p class="intro"><strong>EVRAA 2027 is more than a sporting event.</strong> It is our commitment to excellence, our celebration of unity, and our opportunity to showcase the very best of Calbayog City and Catbalogan City.</p>
+      <!-- ===== 1. Hero ===== -->
+      <header class="hero" id="top">
+        <div class="hero-bg" aria-hidden="true">
+          <div class="bg-stripes" data-speed="-18"></div>
+          <svg class="bg-rings" data-speed="-40" viewBox="0 0 200 300" fill="none" stroke="currentColor" stroke-width="3">
+            <circle cx="100" cy="80" r="64"/><circle cx="100" cy="212" r="80"/><circle cx="100" cy="80" r="44" stroke-dasharray="6 10"/>
+          </svg>
+          <div class="bg-dots" data-speed="30"></div>
+          <div class="bg-lane" data-speed="12"></div>
+          <div class="bg-27" data-speed="26">27</div>
+        </div>
 
-      <section class="block" aria-labelledby="theme-title">
-        <div class="section-head">
-          <div class="eyebrow">The theme</div>
-          <h2 id="theme-title">One Region. One Spirit. One Victory.</h2>
+        <div class="page-head tw-relative tw-max-w-5xl">
+          <div class="eyebrow kicker" data-fade>About the games</div>
+          <h2 id="background-title" class="display"><span class="line"><span class="word">About</span></span> <span class="line"><span class="word">EVRAA</span> <span class="word accent-word">2027</span></span></h2>
+          <p class="section-lead" data-fade>The Eastern Visayas Regional Athletic Association meet, March 31 – April 5, 2027, hosted by Calbayog City and Catbalogan City.</p>
         </div>
-        <div class="pillars">
-          <article class="pillar">
-            <div class="pillar-num">01</div>
-            <h3>One Region</h3>
-            <p>Whatever province, city or school they represent, every delegate belongs to one regional community with a shared vision of excellence and development.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-num">02</div>
-            <h3>One Spirit</h3>
-            <p>Sportsmanship, discipline, teamwork, respect and perseverance: the values that unite every athlete, coach, official and supporter beyond the competition.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-num">03</div>
-            <h3>One Victory</h3>
-            <p>The real triumph goes beyond medals: building character, lifelong friendships and unity, and inspiring the youth toward excellence in sports and in life, for a stronger, healthier, more united Eastern Visayas.</p>
-          </article>
-        </div>
-      </section>
+        <div class="scroll-cue tw-select-none" data-fade aria-hidden="true"><i></i>Scroll to explore</div>
+      </header>
 
-      <section class="block" aria-labelledby="logo-title">
-        <div class="section-head">
-          <div class="eyebrow">The logo</div>
-          <h2 id="logo-title">What the EVRAA 2027 logo means</h2>
-          <p class="section-lead">Every element honors the region and its two host cities, and together they carry the theme: all of Eastern Visayas coming together as one regional family, united by shared values and cultural pride.</p>
-        </div>
-        <div class="logo-meaning">
-          <div class="logo-wrap">
-            <img src="images/EVRAA%2027%20Logo.png?v=2" alt="EVRAA 2027 logo" width="1949" height="2282" loading="lazy">
+      <!-- ===== 2. Overview bento ===== -->
+      <section class="chapter tw-relative" aria-label="Overview">
+        <div class="bento">
+          <article class="bento-card span-4">
+            <span class="quote-bar" aria-hidden="true"></span>
+            <p class="intro"><strong>EVRAA 2027 is more than a sporting event.</strong> It is our commitment to excellence, our celebration of unity, and our opportunity to showcase the very best of Calbayog City and Catbalogan City.</p>
+          </article>
+          <div class="bento-card span-2 is-dark tw-flex tw-flex-col tw-justify-between tw-gap-6">
+            <span class="label">The meet</span>
+            <span class="big">March 31 –<br>April 5, 2027</span>
           </div>
-          <ul class="elements">
-            <li class="element" style="--accent: var(--teal)">
-              <h3><span class="swatch" aria-hidden="true"></span>The figure 8</h3>
-              <p>Stands for Region VIII. Its infinity-inspired form signifies the region's enduring unity, limitless potential and continuous pursuit of excellence, and it celebrates every province, city, municipality and school.</p>
-            </li>
-            <li class="element" style="--accent: var(--green)">
-              <h3><span class="swatch" aria-hidden="true"></span>The EVRAA lettering</h3>
-              <p>Bold and forward-leaning for strength, momentum and progress. Its green stands for growth, harmony and resilience.</p>
-            </li>
-            <li class="element" style="--accent: var(--gold)">
-              <h3><span class="swatch" aria-hidden="true"></span>Feather &amp; fish scales</h3>
-              <p>The golden feather honors Calbayog's <strong>Hadang Festival</strong>: grace, creativity and cultural pride. The blue fish scales honor Catbalogan's <strong>Manaragat Festival</strong>: the sea, fishing heritage, abundance and resilience.</p>
-            </li>
-            <li class="element" style="--accent: var(--flame)">
-              <h3><span class="swatch" aria-hidden="true"></span>The torch</h3>
-              <p>The universal symbol of sport. Its rising yellow-to-red flame carries the region's hope and aspirations, and the energy, passion and courage of everyone in the games.</p>
-            </li>
-          </ul>
+          <div class="bento-card span-3">
+            <span class="label">Host cities</span>
+            <div class="cities"><strong>Calbayog City</strong><span class="amp" aria-hidden="true">&amp;</span><strong>Catbalogan City</strong></div>
+          </div>
+          <div class="bento-card span-3">
+            <span class="label">The association</span>
+            <span class="big">Eastern Visayas Regional Athletic Association</span>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="gallery-title">
-        <div class="section-head">
-          <div class="eyebrow">The look of the games</div>
-          <h2 id="gallery-title">Mascots, medals &amp; trophies</h2>
+      <!-- ===== 3. The theme, as a scroll-drawn timeline ===== -->
+      <section class="block chapter" aria-labelledby="theme-title">
+        <div class="section-head tw-max-w-3xl">
+          <div class="eyebrow kicker">The theme</div>
+          <h2 id="theme-title" class="sec-title">One Region. One Spirit. One Victory.</h2>
+        </div>
+        <div class="tl">
+          <span class="tl-track" aria-hidden="true"></span>
+          <span class="tl-fill" aria-hidden="true"></span>
+          <div class="tl-item">
+            <span class="tl-node" aria-hidden="true"></span>
+            <div class="tl-num" aria-hidden="true">01</div>
+            <article class="pillar tl-card">
+              <div class="pillar-num">01</div>
+              <h3>One Region</h3>
+              <p>Whatever province, city or school they represent, every delegate belongs to one regional community with a shared vision of excellence and development.</p>
+            </article>
+          </div>
+          <div class="tl-item">
+            <span class="tl-node" aria-hidden="true"></span>
+            <div class="tl-num" aria-hidden="true">02</div>
+            <article class="pillar tl-card">
+              <div class="pillar-num">02</div>
+              <h3>One Spirit</h3>
+              <p>Sportsmanship, discipline, teamwork, respect and perseverance: the values that unite every athlete, coach, official and supporter beyond the competition.</p>
+            </article>
+          </div>
+          <div class="tl-item">
+            <span class="tl-node" aria-hidden="true"></span>
+            <div class="tl-num" aria-hidden="true">03</div>
+            <article class="pillar tl-card">
+              <div class="pillar-num">03</div>
+              <h3>One Victory</h3>
+              <p>The real triumph goes beyond medals: building character, lifelong friendships and unity, and inspiring the youth toward excellence in sports and in life, for a stronger, healthier, more united Eastern Visayas.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. The logo, pinned while the scroll steps through its elements ===== -->
+      <section class="block chapter showcase" id="logo" aria-labelledby="logo-title">
+        <div class="showcase-inner">
+          <div class="logo-stage">
+            <svg class="logo-ring" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="100" cy="100" r="96" stroke-width="1.5" opacity=".35"/>
+              <circle cx="100" cy="100" r="88" stroke-width="3" stroke-dasharray="30 22" stroke-linecap="round"/>
+              <circle cx="100" cy="4" r="4" fill="currentColor" stroke="none"/>
+            </svg>
+            <div class="logo-wrap">
+              <img src="images/EVRAA%2027%20Logo.png?v=2" alt="EVRAA 2027 logo" width="1949" height="2282" loading="lazy">
+            </div>
+          </div>
+          <div>
+            <div class="section-head">
+              <div class="eyebrow kicker">The logo</div>
+              <h2 id="logo-title" class="sec-title">What the EVRAA 2027 logo means</h2>
+              <p class="sec-lead">Every element honors the region and its two host cities, and together they carry the theme: all of Eastern Visayas coming together as one regional family, united by shared values and cultural pride.</p>
+            </div>
+            <div class="step-meta" aria-hidden="true">
+              <span class="step-count"><span data-step-now>01</span> / 04</span>
+              <div class="step-bars"><span style="--bar: var(--teal)"></span><span style="--bar: var(--green)"></span><span style="--bar: var(--gold)"></span><span style="--bar: var(--flame)"></span></div>
+            </div>
+            <ul class="elements">
+              <li class="element" style="--accent: var(--teal)">
+                <span class="el-num" aria-hidden="true">01</span>
+                <h3><span class="swatch" aria-hidden="true"></span>The figure 8</h3>
+                <p>Stands for Region VIII. Its infinity-inspired form signifies the region's enduring unity, limitless potential and continuous pursuit of excellence, and it celebrates every province, city, municipality and school.</p>
+              </li>
+              <li class="element" style="--accent: var(--green)">
+                <span class="el-num" aria-hidden="true">02</span>
+                <h3><span class="swatch" aria-hidden="true"></span>The EVRAA lettering</h3>
+                <p>Bold and forward-leaning for strength, momentum and progress. Its green stands for growth, harmony and resilience.</p>
+              </li>
+              <li class="element" style="--accent: var(--gold)">
+                <span class="el-num" aria-hidden="true">03</span>
+                <h3><span class="swatch" aria-hidden="true"></span>Feather &amp; fish scales</h3>
+                <p>The golden feather honors Calbayog's <strong>Hadang Festival</strong>: grace, creativity and cultural pride. The blue fish scales honor Catbalogan's <strong>Manaragat Festival</strong>: the sea, fishing heritage, abundance and resilience.</p>
+              </li>
+              <li class="element" style="--accent: var(--flame)">
+                <span class="el-num" aria-hidden="true">04</span>
+                <h3><span class="swatch" aria-hidden="true"></span>The torch</h3>
+                <p>The universal symbol of sport. Its rising yellow-to-red flame carries the region's hope and aspirations, and the energy, passion and courage of everyone in the games.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Mascots, medals & trophies ===== -->
+      <section class="chapter" aria-labelledby="gallery-title">
+        <div class="section-head tw-max-w-3xl">
+          <div class="eyebrow kicker">The look of the games</div>
+          <h2 id="gallery-title" class="sec-title">Mascots, medals &amp; trophies</h2>
         </div>
         <div class="gallery">
-          <figure class="card wide">
-            <a href="images/mascot.jpg?v=2" target="_blank" rel="noopener"><img src="images/mascot.jpg?v=2" alt="EVRAA 2027 mascot plushies Khal, a rooster, and Khat, a fish, each wearing an EVRAA 2027 vest" width="4096" height="2836" loading="lazy"></a>
-            <figcaption><strong>Official mascots: Khal &amp; Khat</strong><span>Mascot plushies for EVRAA 2027</span></figcaption>
+          <div class="mascot-head">
+            <strong>Official mascots: Khal &amp; Khat</strong><span>Mascot plushies for EVRAA 2027</span>
+          </div>
+          <figure class="card mascot" style="--accent: var(--flame)">
+            <a href="images/mascot-khal.jpg?v=1" target="_blank" rel="noopener"><img src="images/mascot-khal.jpg?v=1" alt="Khal, a blue rooster plushie with a red comb, rainbow wings and a fish tail, wearing an EVRAA 2027 vest, shown from the front and side" width="580" height="460" loading="lazy"></a>
+            <figcaption>
+              <span class="mascot-city">Calbayog City</span>
+              <strong>Khal</strong>
+              <p>Calbayog City's mascot: a bold blue rooster with a fiery red comb and rainbow wings, giving a thumbs-up in the EVRAA 2027 vest. Look closely and you'll see a fish's tail and scales.</p>
+            </figcaption>
           </figure>
-          <figure class="card">
+          <figure class="card mascot" style="--accent: var(--teal)">
+            <a href="images/mascot-khat.jpg?v=1" target="_blank" rel="noopener"><img src="images/mascot-khat.jpg?v=1" alt="Khat, a smiling blue fish plushie with fins and rainbow rooster tail feathers, wearing an EVRAA 2027 vest, shown from the front and side" width="580" height="460" loading="lazy"></a>
+            <figcaption>
+              <span class="mascot-city">Catbalogan City</span>
+              <strong>Khat</strong>
+              <p>Catbalogan City's mascot: a cheerful blue fish with a big smile and fluttering fins, also in the EVRAA 2027 vest. Look closely and you'll see a rooster's rainbow tail feathers.</p>
+            </figcaption>
+          </figure>
+          <figure class="card" style="--accent: var(--gold)">
             <a href="images/medal.jpg?v=2" target="_blank" rel="noopener"><img src="images/medal.jpg?v=2" alt="EVRAA 2027 gold, silver and bronze medals with rainbow ribbons" width="1024" height="1024" loading="lazy"></a>
             <figcaption><strong>Medals</strong><span>Gold, silver and bronze</span></figcaption>
           </figure>
-          <figure class="card">
+          <figure class="card" style="--accent: var(--green)">
             <a href="images/trophy.jpg?v=2" target="_blank" rel="noopener"><img src="images/trophy.jpg?v=2" alt="EVRAA 2027 trophies: a large glass centerpiece with gold, silver and bronze cups" width="1024" height="1024" loading="lazy"></a>
             <figcaption><strong>Trophies</strong><span>Championship trophy and cups</span></figcaption>
           </figure>
         </div>
       </section>
+
+      <!-- ===== 5. Closing call to action (the site footer from site.js follows it) ===== -->
+      <section class="finale tw-px-6 sm:tw-px-12 lg:tw-px-20" aria-labelledby="finale-title">
+        <div class="eyebrow kicker">See you in Samar</div>
+        <h2 id="finale-title" class="finale-title"><span class="line"><span class="word">One Region.</span></span> <span class="line"><span class="word">One Spirit.</span></span> <span class="line"><span class="word">One Victory.</span></span></h2>
+        <ul class="finale-links">
+          <li><a href="games.html">Games Schedule <span aria-hidden="true">→</span></a></li>
+          <li><a href="playing-venues.html">Playing Venues <span aria-hidden="true">→</span></a></li>
+          <li><a href="medal-tally.html">Medal Tally <span aria-hidden="true">→</span></a></li>
+          <li><a href="billeting.html">Billeting Areas <span aria-hidden="true">→</span></a></li>
+          <li><a href="special-events.html">Special Events <span aria-hidden="true">→</span></a></li>
+          <li><a href="announcements.html">News &amp; Announcements <span aria-hidden="true">→</span></a></li>
+        </ul>
+        <button class="to-top tw-tracking-wide" type="button" data-to-top>↑ Back to top</button>
+      </section>
     </section>
   </main>
+
+  <!-- Animation libraries. GSAP comes from cdnjs, which the service worker (sw.js) saves for offline use. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+
+  <script>
+  // Scroll choreography for the About page. Runs after site.js has drawn the header, footer and tab bar (its DOMContentLoaded runs first).
+  // Without motion (reduced-motion setting, or the libraries could not load) the page is a plain, fully readable page.
+  document.addEventListener('DOMContentLoaded', () => {
+    const html = document.documentElement;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const header = document.querySelector('.topbar');
+    let lenis = null;
+
+    // ---------- Sticky header and reading progress (always on) ----------
+    let fill = null;
+    if (header) {
+      header.classList.add('is-sticky');
+      header.insertAdjacentHTML('beforeend', '<div class="read-progress" aria-hidden="true"><span></span></div>');
+      fill = header.querySelector('.read-progress span');
+    }
+    const setHeaderHeight = () => html.style.setProperty('--hdr', `${header ? header.offsetHeight : 0}px`);
+    setHeaderHeight();
+    window.addEventListener('resize', setHeaderHeight);
+    let ticking = false;
+    const drawProgress = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (fill) fill.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(drawProgress); } }, { passive: true });
+    drawProgress();
+
+    // Pop-ups from site.js keep their own scrolling
+    document.querySelectorAll('dialog').forEach((d) => d.setAttribute('data-lenis-prevent', ''));
+
+    document.querySelector('[data-to-top]')?.addEventListener('click', () => {
+      if (lenis) lenis.scrollTo(0, { duration: 1.6 });
+      else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      document.getElementById('background-title')?.focus({ preventScroll: true });
+    });
+    document.getElementById('background-title')?.setAttribute('tabindex', '-1');
+
+    const showAll = () => html.classList.remove('motion-pending');
+    if (reduce || !window.gsap || !window.ScrollTrigger) { showAll(); return; }
+
+    gsap.registerPlugin(ScrollTrigger);
+    html.classList.add('has-motion');
+    document.querySelector('.story')?.classList.remove('enter');
+
+    // ---------- Smooth scrolling, driven by GSAP's ticker ----------
+    if (window.Lenis) {
+      lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+      // Stop smooth scrolling under an open pop-up
+      document.querySelectorAll('dialog').forEach((d) => {
+        new MutationObserver(() => (d.open ? lenis.stop() : lenis.start())).observe(d, { attributes: true, attributeFilter: ['open'] });
+      });
+    }
+
+    // Plays a one-time reveal when trigger reaches `start`, or at once if the page opened already past it
+    const revealOnce = (trigger, start, play) => {
+      const st = ScrollTrigger.create({ trigger, start, once: true, onEnter: play });
+      if (window.scrollY > st.start) { st.kill(); play(); }
+    };
+
+    // ---------- 1. Hero: masked words, then the rest; background drifts with the scroll ----------
+    const hero = document.querySelector('.hero');
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .from('.hero .word', { yPercent: 115, rotate: 3, duration: 1.3, stagger: 0.09 })
+      .from('.hero [data-fade]', { y: 26, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.35)
+      .from('.hero .bg-lane', { scaleX: 0, duration: 1.6, ease: 'power3.inOut' }, 0.2);
+    showAll();
+
+    hero.querySelectorAll('[data-speed]').forEach((el) => {
+      gsap.to(el, { yPercent: Number(el.dataset.speed), ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    });
+    gsap.to('.hero .page-head', { yPercent: -18, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'center center', end: 'bottom top', scrub: true } });
+
+    // ---------- 2. Bento cards rise in, one after another ----------
+    const cards = gsap.utils.toArray('.bento-card');
+    gsap.set(cards, { autoAlpha: 0, y: 70 });
+    revealOnce('.bento', 'top 85%', () => gsap.to(cards, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power4.out', stagger: 0.12 }));
+
+    // ---------- Section headings ----------
+    gsap.utils.toArray('.chapter > .section-head').forEach((head) => {
+      const parts = head.children;
+      gsap.set(parts, { autoAlpha: 0, y: 34 });
+      revealOnce(head, 'top 85%', () => gsap.to(parts, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }));
+    });
+
+    // ---------- 3. Timeline: the line draws itself; each pillar lights up as it reaches the middle ----------
+    const tl = document.querySelector('.tl');
+    gsap.to('.tl-fill', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: tl, start: 'top 60%', end: 'bottom 60%', scrub: 0.4 } });
+    gsap.utils.toArray('.tl-item').forEach((item, i) => {
+      const card = item.querySelector('.tl-card');
+      const num = item.querySelector('.tl-num');
+      const side = window.innerWidth > 860 ? (i % 2 ? -1 : 1) : 1;
+      gsap.fromTo(card, { autoAlpha: 0.15, scale: 0.92, x: 40 * side }, { autoAlpha: 1, scale: 1, x: 0, ease: 'power2.out', scrollTrigger: { trigger: item, start: 'top 90%', end: 'center 60%', scrub: 0.5 } });
+      gsap.fromTo(num, { autoAlpha: 0, yPercent: 40 }, { autoAlpha: 1, yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: item, start: 'top 85%', end: 'center 60%', scrub: 0.5 } });
+      ScrollTrigger.create({ trigger: item, start: 'center 60%', toggleClass: { targets: item, className: 'is-lit' }, end: 'max' });
+    });
+
+    // ---------- 4. Logo showcase: pinned on computers, the scroll steps through the four elements ----------
+    const showcase = document.querySelector('.showcase');
+    const list = showcase.querySelector('.elements');
+    const steps = gsap.utils.toArray('.showcase .element');
+    const bars = showcase.querySelectorAll('.step-bars span');
+    const now = showcase.querySelector('[data-step-now]');
+    const ring = showcase.querySelector('.logo-ring');
+    const accents = ['var(--teal)', 'var(--green)', 'var(--gold)', 'var(--flame)'];
+    let current = -1;
+    const setStep = (i) => {
+      if (i === current) return;
+      current = i;
+      now.textContent = String(i + 1).padStart(2, '0');
+      bars.forEach((b, n) => b.classList.toggle('is-on', n <= i));
+      showcase.style.setProperty('--step-accent', accents[i]);
+    };
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 861px) and (min-height: 600px)', () => {
+      list.classList.add('is-stacked');
+      setStep(0);
+      gsap.set(steps.slice(1), { autoAlpha: 0, yPercent: 18 });
+      const pin = gsap.timeline({
+        defaults: { ease: 'power2.inOut', duration: 1 },
+        scrollTrigger: {
+          trigger: showcase,
+          start: () => `top ${header ? header.offsetHeight + 16 : 16}px`,
+          end: () => `+=${steps.length * window.innerHeight * 0.75}`,
+          pin: true,
+          scrub: 0.6,
+          snap: { snapTo: 'labels', duration: { min: 0.2, max: 0.6 }, delay: 0.05, ease: 'power1.inOut' },
+          invalidateOnRefresh: true,
+          onUpdate: (self) => setStep(Math.min(steps.length - 1, Math.round(self.progress * (steps.length - 1)))),
+        },
+      });
+      pin.addLabel('s0');
+      steps.slice(1).forEach((step, n) => {
+        pin.to(steps[n], { autoAlpha: 0, yPercent: -18, scale: 0.96 })
+          .to(step, { autoAlpha: 1, yPercent: 0, scale: 1 }, '<')
+          .addLabel(`s${n + 1}`);
+      });
+      pin.to(ring, { rotate: 270, ease: 'none', duration: pin.duration() }, 0);
+      pin.fromTo('.logo-stage .logo-wrap', { scale: 0.94 }, { scale: 1.02, ease: 'none', duration: pin.duration() }, 0);
+      return () => { list.classList.remove('is-stacked'); current = -1; };
+    });
+    mm.add('(max-width: 860px), (max-height: 599px)', () => {
+      // Phones and short screens: no pinning, the elements simply rise in
+      steps.forEach((step) => {
+        gsap.set(step, { autoAlpha: 0, y: 40 });
+        revealOnce(step, 'top 90%', () => gsap.to(step, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }));
+      });
+      return () => gsap.set(steps, { clearProps: 'all' });
+      gsap.to(ring, { rotate: 180, ease: 'none', scrollTrigger: { trigger: showcase, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+
+    // ---------- Gallery: images wipe open from below and settle ----------
+    gsap.utils.toArray('.story .card').forEach((card) => {
+      const img = card.querySelector('img');
+      gsap.fromTo(card, { clipPath: 'inset(100% 0% 0% 0% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', ease: 'power2.out', scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 50%', scrub: 0.6 } });
+      gsap.fromTo(img, { scale: 1.22 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+
+    // ---------- 5. Finale: the panel opens out, the theme lines and links follow ----------
+    const finale = document.querySelector('.finale');
+    gsap.fromTo(finale, { clipPath: 'inset(14% 7% 0% 7% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 32px)', ease: 'none', scrollTrigger: { trigger: finale, start: 'top 95%', end: 'top 35%', scrub: 0.6 } });
+    gsap.set('.finale .word', { yPercent: 110 });
+    gsap.set('.finale-links li, .finale .eyebrow, .to-top', { autoAlpha: 0, y: 24 });
+    revealOnce(finale, 'top 70%', () => {
+      gsap.timeline()
+        .to('.finale .eyebrow', { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' })
+        .to('.finale .word', { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.12 }, 0.1)
+        .to('.finale-links li, .to-top', { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06 }, 0.5);
+    });
+
+    // Lazy images and fonts change heights: re-measure once everything is in
+    window.addEventListener('load', () => { setHeaderHeight(); ScrollTrigger.refresh(); });
+    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+  });
+  </script>
 </body>
 </html>
