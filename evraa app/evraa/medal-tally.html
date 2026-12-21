@@ -14,7 +14,9 @@
   <title>Medal Tally | EVRAA 2027</title>
   <link rel="icon" href="../evraa/images/icons/favicon-32.png" sizes="32x32">
   <link rel="icon" href="../evraa/images/icons/icon-192.png" sizes="192x192">
-  <link rel="stylesheet" href="assets/site.css?v=20261221c">
+  <!-- Dark or light mode is set before anything is drawn (site.js remembers the choice), so pages never flash light -->
+  <script>(function () { var t = ""; try { t = localStorage.getItem("evraa-theme") || ""; } catch (e) {} if (t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = t; })();</script>
+  <link rel="stylesheet" href="assets/site.css?v=20261221d">
 </head>
 <!-- Medal counts (TALLY) are edited on the admin page and saved in assets/data-live.js -->
 <body data-page="medal-tally" data-root="../">

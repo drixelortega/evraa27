@@ -68,7 +68,9 @@
 :root[data-theme="dark"] .table-card thead th { background: color-mix(in srgb, var(--forest) 85%, #000); }
 :root[data-theme="dark"] .tally .th-coin { filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5; transition: background-color .3s, color .3s; }
+/* The page colour is on <html> too, so the space behind a page change is never the browser's default white */
+html { background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5; }
 /* The pattern bar across the top (images/pattern-run.webp, from "pattern run.jpg") flows sideways without end:
    the strip is the pattern followed by its mirror image, so the loop has no seam */
 body::before { position: fixed; z-index: 30; top: 0; left: 0; width: 100%; height: 14px; background: url("../images/pattern-run.webp?v=1") 0 0 / 200vw 100% repeat-x; content: ""; animation: spectrum-flow 20s linear infinite; }
@@ -241,9 +243,10 @@ figcaption span { color: var(--muted); font-size: 15px; }
 ::view-transition-group(page-card), ::view-transition-group(page-icon) { animation-duration: .6s; animation-timing-function: cubic-bezier(.22,.9,.24,1); }
 ::view-transition-group(page-icon) { z-index: 3; }
 ::view-transition-old(page-card), ::view-transition-new(page-card) { height: 100%; overflow: clip; border-radius: 18px; object-fit: cover; object-position: top center; }
-::view-transition-old(root) { animation: vt-out .28s ease both; }
-::view-transition-new(root) { animation: vt-in .45s .08s ease both; }
-@keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
+/* The old page stays fully visible while the new one fades in over it: no gap in between that shows through */
+::view-transition-old(root) { animation: vt-out .45s ease both; }
+::view-transition-new(root) { animation: vt-in .35s ease both; }
+@keyframes vt-out { to { transform: scale(.985); } }
 @keyframes vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 /* The section's icon above each page heading */

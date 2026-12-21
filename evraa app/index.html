@@ -14,7 +14,9 @@
   <title>EVRAA 2027 | Calbayog </title>
   <link rel="icon" href="evraa/images/icons/favicon-32.png" sizes="32x32">
   <link rel="icon" href="evraa/images/icons/icon-192.png" sizes="192x192">
-  <link rel="stylesheet" href="evraa/assets/site.css?v=20261221c">
+  <!-- Dark or light mode is set before anything is drawn (site.js remembers the choice), so pages never flash light -->
+  <script>(function () { var t = ""; try { t = localStorage.getItem("evraa-theme") || ""; } catch (e) {} if (t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = t; })();</script>
+  <link rel="stylesheet" href="evraa/assets/site.css?v=20261221d">
 </head>
 <!-- Home page: the animated logo, the countdown, and a card for each section (drawn by evraa/assets/home.js from the menu in site.js).
      The other pages are in the evraa folder; the billeting schools are on evraa/billeting.html. -->
