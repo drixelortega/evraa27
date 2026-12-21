@@ -13,7 +13,7 @@
   // Category of each sport: name, colour, sports. A sport not listed here falls under "Other".
   const CATEGORIES = [
     ['Ball games', 'var(--green)', ['Basketball', 'Volleyball', 'Football', 'Futsal', 'Baseball', 'Softball', 'Sepak Takraw']],
-    ['Racket sports', 'var(--teal)', ['Badminton', 'Lawn Tennis', 'Table Tennis']],
+    ['Racket sports', 'var(--teal)', ['Badminton', 'Tennis', 'Table Tennis']],
     ['Combat sports', 'var(--flame)', ['Arnis', 'Boxing', 'Taekwondo', 'Wrestling', 'Wushu', 'Pencak Silat', 'Karatedo']],
     ['Athletics & gymnastics', 'var(--gold)', ['Athletics', 'Gymnastics', 'Archery', 'Weightlifting', 'Dancesport']],
     ['Aquatics', 'var(--sky)', ['Swimming', 'Aquatics']],

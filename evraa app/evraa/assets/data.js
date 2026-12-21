@@ -11,7 +11,7 @@ const SPORTS = [
   ['Archery', [['Bagacay Integrated School – back area', 12.0597092, 124.6147613]]],
   ['Arnis', [['Calbayog City Convention Center', 12.0685947, 124.5886112]]],
   ['Athletics', [['NWSSU Track & Field', 12.0710268, 124.5961802, true]]],
-  ['Badminton', [['NWSSU RSU Hall', 12.0710268, 124.5961802, true]]],
+  ['Badminton', [['GCJJ Basketball Gym', 12.072022663772263, 124.55158210156277]]],
   ['Baseball', [['Aguit-itan Open Field', 12.0660820, 124.5945704, true]]],
   ['Softball', [['Aguit-itan Open Field', 12.0660820, 124.5945704, true]]],
   ['Basketball', [['Calbayog Sports Center', 12.0684740, 124.5852639], ['Joggers', 12.0679803, 124.5977534], ['Oquendo', 12.1294361, 124.5370093]], 'Secondary'],
@@ -19,8 +19,8 @@ const SPORTS = [
   ['Football', [['NWSSU Oval', 12.0710268, 124.5961802, true], ['Trinidad Elementary School', 12.0739724, 124.5410872]]],
   ['Gymnastics', [['Trinidad Covered Court', 12.0749836, 124.5417144]]],
   ['Special Games', [['Gaisano Grand Calbayog', 12.0693637, 124.5924760], ['St. Vincent de Paul College Seminary', 12.0792314, 124.5917404]]],
-  ['Taekwondo', [['Sta. Margarita Covered Court', 12.0366268, 124.6658736]]],
-  ['Lawn Tennis', [['Calbayog Sports Center', 12.0684740, 124.5852639], ['NWSSU Dormitory', 12.0738714, 124.6027996]]],
+  ['Taekwondo', [['NwSSU-RSU Socio-Cultural Center', 12.0710268, 124.5961802, true]]],
+  ['Tennis', [['Calbayog Sports Center', 12.0684740, 124.5852639], ['NWSSU Dormitory', 12.0738714, 124.6027996]]],
   ['Volleyball', [['Christ the King College Gymnatorium', 12.0689975, 124.5974713]], 'Elementary'],
   ['Wrestling', [['Carmen Covered Court', 12.0704765, 124.5896068, true]]],
   ['Wushu', [['Bagacay Covered Court', 12.0582700, 124.6145725, true]]],
@@ -66,8 +66,7 @@ const ACKNOWLEDGEMENTS = [
 ];
 
 // Delegations: name (as in the Medal Tally), moniker, primary colour, accent colour, moniker logo.
-// Colours from evraa/images/Delegation Colors.xlsx; monikers and logos from evraa/images/EVRAA_2026_Moniker_Logos_v3
-// (small copies in evraa/images/monikers). When a visitor picks their delegation on the Home page, the app takes on its
+// Colours from Delegation Colors.xlsx; moniker logos in evraa/images/monikers (the full-size originals are in the git history). When a visitor picks their delegation on the Home page, the app takes on its
 // colours and shows its logo; "No team" keeps the EVRAA green.
 const DELEGATIONS = [
   ['Baybay City', 'Palaski Dragons', '#1B7A3D', '#F4C430', 'baybay-city-palaski-dragons'],
@@ -85,8 +84,8 @@ const DELEGATIONS = [
   ['Tacloban City', 'Phoenix', '#B81D24', '#F9C80E', 'tacloban-city-phoenix'],
 ];
 
-// Directory → Hotels (from evraa/images/Hotels.rtf). Each hotel's facade photo is evraa/images/hotels/<photo>.webp
-// (a copy of <photo>.jpg about 960 px wide); a hotel without one shows a placeholder. The Google Maps link searches its name and address.
+// Directory → Hotels (from Hotels.rtf). Each hotel's facade photo is evraa/images/hotels/<photo>.webp
+// (about 960 px wide); a hotel without one shows a placeholder. The Google Maps link searches its name and address.
 // rates: sections of [room, details, price]; prices in pesos, as given by the hotel.
 const HOTELS = [
   {

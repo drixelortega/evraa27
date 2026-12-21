@@ -14,15 +14,15 @@
   <title>EVRAA 2027 | Calbayog </title>
   <link rel="icon" href="evraa/images/icons/favicon-32.png" sizes="32x32">
   <link rel="icon" href="evraa/images/icons/icon-192.png" sizes="192x192">
-  <link rel="stylesheet" href="evraa/assets/site.css?v=20261125b">
+  <link rel="stylesheet" href="evraa/assets/site.css?v=20261221c">
 </head>
 <!-- Home page: the animated logo, the countdown, and a card for each section (drawn by evraa/assets/home.js from the menu in site.js).
      The other pages are in the evraa folder; the billeting schools are on evraa/billeting.html. -->
 <body data-page="home" data-root="">
   <main class="shell">
-    <script src="evraa/assets/data.js?v=20261125b"></script>
+    <script src="evraa/assets/data.js?v=20261221a"></script>
     <script>document.write('<script src="evraa/assets/data-live.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
-    <script src="evraa/assets/site.js?v=20261125b"></script>
+    <script src="evraa/assets/site.js?v=20261221a"></script>
 
     <!-- The logo and the countdown share one row -->
     <div class="home-top">
@@ -30,11 +30,9 @@
       <h1 class="visually-hidden">EVRAA 2027 — Eastern Visayas Regional Athletic Association, March 31 – April 5, 2027, Calbayog City and Catbalogan City</h1>
       <div class="logo-wrap">
         <!-- The animated logo: an animated WebP (evraa/images/hero.webp, a fifth of the size of the GIF it was made from).
-             As an image it always plays, like the GIF did (a video can be stopped by Low Power Mode or by the host).
-             Browsers too old for animated WebP get the original GIF. -->
+             As an image it always plays (a video can be stopped by Low Power Mode or by the host). -->
         <picture>
-          <source srcset="evraa/images/hero.webp?v=2" type="image/webp">
-          <img class="hero-anim" src="evraa/images/Animated%20EVRAA27.gif?v=1" alt="EVRAA 2027 animated logo — One Region. One Spirit. One Victory. Calbayog | Catbalogan" width="400" height="711" fetchpriority="high">
+          <img class="hero-anim" src="evraa/images/hero.webp?v=2" alt="EVRAA 2027 animated logo — One Region. One Spirit. One Victory. Calbayog | Catbalogan" width="400" height="711" fetchpriority="high">
         </picture>
         <!-- The EVRAA 2027 theme song (evraa/audio/theme-song.mp3): play / pause (evraa/assets/home.js). Nothing downloads until it is played. -->
         <button type="button" class="song-btn" id="song-btn" aria-pressed="false" aria-label="Play the EVRAA 2027 theme song">
@@ -94,6 +92,6 @@
       <button type="button" class="outline-btn logo-pause" id="logo-pause" hidden></button>
     </section>
   </main>
-  <script src="evraa/assets/home.js?v=20261125b"></script>
+  <script src="evraa/assets/home.js?v=20261221a"></script>
 </body>
 </html>

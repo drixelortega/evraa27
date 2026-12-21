@@ -187,6 +187,68 @@
   const teamSheet = sheet($('team-sheet'));
   // Each delegation shows its moniker logo; No team shows the EVRAA logo
   const logo = (name, cls = 'team-opt-logo') => (name ? EVRAA.monikerImg(name, cls, true) : `<img class="${cls}" src="${url('evraa/images/logo-header.png')}" alt="" width="102" height="120">`);
+  // ---------- My delegation's notice: where it is billeted, and its games today ----------
+  // Billeting from BILLETS / SCHOOLS (data.js); games from SCHEDULE (data-live.js), matched loosely on the team names.
+  // Before the games it shows the delegation's first game; on each game day, that day's games; after the games, billeting only.
+  const venueOf = (sport) => {
+    const venues = (typeof SPORTS !== 'undefined' && (SPORTS.find(([name]) => name === sport) || [])[1]) || [];
+    return venues.length === 1 ? venues[0][0] : '';
+  };
+  const gameLine = (g, mine, withDay = false) => {
+    const rival = g.team && g.versus ? (sameTeam(g.team, mine) ? g.versus : g.team) : '';
+    const status = withDay ? '' : gameStatus(g);
+    const when = [withDay ? phDate(g.iso, { weekday: 'short', month: 'short', day: 'numeric' }) : '', g.time || 'Time to follow'].filter(Boolean).join(' · ');
+    const venue = venueOf(g.sport);
+    return `<li class="${status === 'done' ? 'is-done' : ''}"><span class="team-notice-sport" aria-hidden="true">${sportIcon(g.sport)}</span>
+      <span><b>${esc(g.sport)}${rival ? ` vs ${esc(rival)}` : ''}</b><small>${esc(when)}${venue ? ` · ${esc(venue)}` : ''}</small></span>
+      ${status === 'now' ? '<span class="live-tag">Now</span>' : status === 'done' ? '<span class="team-notice-done">Done</span>' : ''}</li>`;
+  };
+  function teamNotice(mine) {
+    // Billeting quarters
+    const billet = (typeof BILLETS !== 'undefined' ? BILLETS : []).find(([who]) => who === mine);
+    const school = billet && typeof SCHOOLS !== 'undefined' ? SCHOOLS.find(([name]) => name === billet[1]) : null;
+    const directions = school && (school[3]
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${school[0]}, Calbayog City, Samar`)}`
+      : `https://www.google.com/maps/dir/?api=1&destination=${school[1]},${school[2]}`);
+    const stay = `<div class="team-notice-row">
+        <span class="team-notice-icon" aria-hidden="true">${pageIcon('billeting')}</span>
+        <div class="team-notice-body"><span class="team-notice-label">Billeting quarters</span>
+          ${billet ? `<strong>${esc(billet[1])}</strong>` : '<strong>To be announced</strong><small>It will show here as soon as it is assigned.</small>'}
+          <div class="team-notice-links">${directions ? `<a href="${directions}" target="_blank" rel="noopener">Directions ↗</a>` : ''}<a href="${url('evraa/billeting.html')}">Billeting map →</a></div>
+        </div></div>`;
+    // Games: today's during the meet, the first one before it, none after it
+    const when = phase();
+    if (when === 'done') return stay;
+    const mineGames = allGames().filter((g) => g.team && (sameTeam(g.team, mine) || sameTeam(g.versus, mine)));
+    const today = todayLive();
+    let label;
+    let body;
+    if (when === 'live') {
+      const todays = mineGames.filter((g) => g.iso === today);
+      label = `Games today · ${phDate(today, { weekday: 'long', month: 'short', day: 'numeric' })}`;
+      body = todays.length
+        ? `<ul class="team-notice-games">${todays.map((g) => gameLine(g, mine)).join('')}</ul>`
+        : `<strong>No games today</strong><small>${esc(mine)} has no games listed for today.</small>`;
+    } else {
+      const first = mineGames[0];
+      label = 'First game';
+      body = first
+        ? `<ul class="team-notice-games">${gameLine(first, mine, true)}</ul>`
+        : '<strong>Schedule to follow</strong><small>Your games will show here once the schedule is posted.</small>';
+    }
+    const games = `<div class="team-notice-row">
+        <span class="team-notice-icon" aria-hidden="true">${pageIcon('games')}</span>
+        <div class="team-notice-body"><span class="team-notice-label">${esc(label)}</span>${body}
+          <div class="team-notice-links"><a href="${url('evraa/games.html')}${when === 'live' ? `#day-${today}` : ''}">Games schedule →</a></div>
+        </div></div>`;
+    return stay + games;
+  }
+  // Keeps "Now" / "Done" current while the page stays open
+  setInterval(() => {
+    const box = document.getElementById('team-notice');
+    if (box && !document.hidden) box.innerHTML = teamNotice(EVRAA.myDelegation());
+  }, 60000);
+
   function renderTeam() {
     const mine = EVRAA.myDelegation();
     const team = EVRAA.teamOf(mine);
@@ -195,7 +257,8 @@
     $('team').innerHTML = chosen
       ? `<div class="team-pick-head">${logo(team ? mine : '', 'team-current-logo')}
           <div class="team-current"><span class="eyebrow">My delegation</span><h2 id="team-title">${team ? `${esc(mine)} <span>${esc(team[1])}</span>` : 'No team <span>Default colours</span>'}</h2></div>
-          <button type="button" class="team-change" data-pick aria-haspopup="dialog">Change</button></div>`
+          <button type="button" class="team-change" data-pick aria-haspopup="dialog">Change</button></div>
+          ${team ? `<div class="team-notice" id="team-notice">${teamNotice(mine)}</div>` : ''}`
       : `<button type="button" class="team-ask" data-pick aria-haspopup="dialog">
           <span class="team-ask-star" aria-hidden="true">★</span>
           <span><strong id="team-title">Pick your delegation</strong><small>Get its colours, and see its games and standing first</small></span>

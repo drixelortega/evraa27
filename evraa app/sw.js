@@ -4,7 +4,7 @@
 // - Styles, scripts and images are shown from the saved copy at once and refreshed in the background.
 // - The admin page and anything PHP is never saved or intercepted.
 // Change VERSION after uploading new files if phones should drop their saved copies right away.
-const VERSION = 'evraa-v11';
+const VERSION = 'evraa-v16';
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const ROOT = new URL('./', self.location).pathname;
@@ -16,7 +16,9 @@ const CORE = [
   'evraa/assets/site.css', 'evraa/assets/site.js', 'evraa/assets/data.js', 'evraa/assets/data-live.js', 'evraa/assets/home.js',
   'evraa/assets/announcements.js', 'evraa/assets/directory.js', 'evraa/assets/billeting.js', 'evraa/assets/medal-tally.js',
   'evraa/assets/games.js', 'evraa/assets/playing-venues.js', 'evraa/assets/special-events.js',
-  'evraa/images/logo-header.png', 'evraa/images/icons/icon-192.png',
+  'evraa/images/logo-header.png', 'evraa/images/icons/icon-192.png', 'evraa/images/pattern-run.webp',
+  // About page: its animation libraries (kept with the site) and the logo
+  'evraa/assets/vendor/gsap.min.js', 'evraa/assets/vendor/ScrollTrigger.min.js', 'evraa/assets/vendor/lenis.min.js', 'evraa/images/evraa27-logo.webp',
   'evraa/images/medals/gold.webp', 'evraa/images/medals/silver.webp', 'evraa/images/medals/bronze.webp',
   // Delegation logos (Medal Tally, Home during the games); the animated logo is saved the first time Home is opened
   ...['baybay-city', 'biliran', 'borongan', 'calbayog', 'catbalogan', 'eastern-samar', 'leyte', 'maasin', 'northern-samar', 'ormoc',

@@ -2,7 +2,7 @@
 // EVRAA 2027: the site is the static pages (index.html and the evraa folder), which work offline and install as an app.
 // The earlier PHP version of the site (index.php?page=games, ...) is retired: its addresses now open the matching page,
 // so old links and bookmarks keep working. Many hosts open index.php first, so the bare address gets the home page.
-// (includes/ and assets/app.* belonged to that version and are no longer used.)
+// (That version's files, includes/ and assets/app.*, have been removed; they are in the git history.)
 declare(strict_types=1);
 
 $page = (string) ($_GET['page'] ?? '');

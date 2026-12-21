@@ -37,7 +37,7 @@
     home: 'Home', announcements: 'News', games: 'Games', 'playing-venues': 'Venues', 'medal-tally': 'Medals',
     directory: 'Directory', billeting: 'Billeting', 'special-events': 'Events', background: 'About',
   };
-  // Small logo of each delegation (evraa/images/logos, resized copies of evraa/images/DO Logos)
+  // Small logo of each delegation (evraa/images/logos, resized copies of the division logos)
   const LOGOS = {
     'Baybay City': 'baybay-city', 'Biliran': 'biliran', 'Borongan City': 'borongan', 'Calbayog City': 'calbayog',
     'Catbalogan City': 'catbalogan', 'Eastern Samar': 'eastern-samar', 'Leyte': 'leyte', 'Maasin City': 'maasin',
@@ -126,7 +126,7 @@
     'Gymnastics': '<path d="M8 2v10M16 2v10"/><circle cx="8" cy="15.5" r="3.5"/><circle cx="16" cy="15.5" r="3.5"/>',
     'Special Games': '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
     'Taekwondo': '<path d="M3 9.5h18v3H3z"/><path d="M10 8.5h4v5h-4z"/><path d="M10.5 13.5L8 20.5M13.5 13.5l2.5 7"/>',
-    'Lawn Tennis': '<ellipse cx="10" cy="10" rx="5.5" ry="6.5" transform="rotate(-45 10 10)"/><path d="M14 14l6 6"/><path d="M7 8.5l4.5 4.5M8.5 7l4.5 4.5"/><circle cx="19" cy="5" r="1.8"/>',
+    'Tennis': '<ellipse cx="10" cy="10" rx="5.5" ry="6.5" transform="rotate(-45 10 10)"/><path d="M14 14l6 6"/><path d="M7 8.5l4.5 4.5M8.5 7l4.5 4.5"/><circle cx="19" cy="5" r="1.8"/>',
     'Volleyball': '<circle cx="12" cy="12" r="9"/><path d="M12 12V3"/><path d="M12 12l7.8 4.5"/><path d="M12 12l-7.8 4.5"/><path d="M8 4c-.5 4 1 7 4 8M20.6 9.5c-3.5-1.5-6.8-.6-8.6 2.5M7.4 19.5c3-2.4 4.6-5.3 4.6-7.5"/>',
     'Wrestling': '<path d="M8.5 3v3.5a3.5 3.5 0 0 0 7 0V3"/><path d="M8.5 6.5L7 21h4l1-6 1 6h4L15.5 6.5"/>',
     'Wushu': '<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/><circle cx="12" cy="7.5" r=".8"/><circle cx="12" cy="16.5" r=".8"/>',

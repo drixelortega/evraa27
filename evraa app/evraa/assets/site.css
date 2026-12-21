@@ -46,7 +46,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --flame-ink: #ff9a5c;
-  --paper: #0b130f;
+  --paper: #10373c;
   --surface: #141f18;
   --ink: #e8efe9;
   --ink-2: #c5d1c8;
@@ -69,8 +69,9 @@
 :root[data-theme="dark"] .tally .th-coin { filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5; transition: background-color .3s, color .3s; }
-/* The colour bar across the top flows sideways without end: the gradient mirrors itself, so the loop has no seam */
-body::before { position: fixed; z-index: 30; top: 0; left: 0; width: 100%; height: 6px; background: linear-gradient(90deg, var(--sky), var(--teal) 16%, var(--gold) 33%, var(--flame) 50%, var(--gold) 67%, var(--teal) 84%, var(--sky)) 0 0 / 200vw 100% repeat-x; content: ""; animation: spectrum-flow 9s linear 1; }
+/* The pattern bar across the top (images/pattern-run.webp, from "pattern run.jpg") flows sideways without end:
+   the strip is the pattern followed by its mirror image, so the loop has no seam */
+body::before { position: fixed; z-index: 30; top: 0; left: 0; width: 100%; height: 14px; background: url("../images/pattern-run.webp?v=1") 0 0 / 200vw 100% repeat-x; content: ""; animation: spectrum-flow 20s linear infinite; }
 @keyframes spectrum-flow { to { background-position: -200vw 0; } }
 img { max-width: 100%; display: block; }
 .shell { max-width: 1200px; margin: 0 auto; padding: 30px max(40px, env(safe-area-inset-right)) 48px max(40px, env(safe-area-inset-left)); }
@@ -932,6 +933,29 @@ a.hotline-num:hover { color: var(--link); text-decoration: underline; text-under
 .team-pick-head { display: flex; align-items: center; gap: 14px; }
 .team-pick h2 { margin: 4px 0 0; color: var(--heading); font-size: 22px; line-height: 1.2; }
 .team-pick h2 span { color: var(--link); font-weight: 700; }
+/* My delegation's notice under the team row (home.js): billeting quarters, and the games of the day */
+.team-notice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.team-notice-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--green) 22%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); }
+.team-notice-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: var(--green); color: #fff; }
+.team-notice-icon svg { width: 20px; height: 20px; }
+.team-notice-body { flex: 1 1 auto; min-width: 0; }
+.team-notice-label { display: block; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.team-notice-body > strong { display: block; margin-top: 2px; color: var(--heading); font-size: 17px; line-height: 1.3; }
+.team-notice-body > small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.team-notice-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+.team-notice-links a { color: var(--link); font-size: 14px; font-weight: 800; text-decoration: none; }
+.team-notice-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.team-notice-links a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.team-notice-games { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.team-notice-games li { display: flex; align-items: center; gap: 10px; }
+.team-notice-games li > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.team-notice-games b { display: block; color: var(--heading); font-size: 15.5px; line-height: 1.3; }
+.team-notice-games small { display: block; color: var(--muted); font-size: 13.5px; }
+.team-notice-games li.is-done { opacity: .55; }
+.team-notice-sport { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--tint-2); color: var(--link); }
+.team-notice-sport svg { width: 17px; height: 17px; }
+.team-notice-done { flex: 0 0 auto; color: var(--muted); font-size: 12px; font-weight: 800; }
+@media (max-width: 760px) { .team-notice { grid-template-columns: 1fr; gap: 10px; } }
 .team-pick-note { max-width: 640px; margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .team-current { flex: 1 1 auto; min-width: 0; }
 .team-pick.is-picked { border-color: color-mix(in srgb, var(--green) 35%, var(--line)); background: linear-gradient(120deg, color-mix(in srgb, var(--green) 10%, var(--surface)), var(--surface) 70%); }

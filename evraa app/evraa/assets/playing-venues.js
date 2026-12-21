@@ -1,5 +1,5 @@
 // Playing Venues page: Sport | Venue table beside a map that marks each venue in SPORTS (data.js) with its sport's icon.
-// Tapping a sport lights up all of its venues (Basketball, Football, Lawn Tennis and Special Games have more than one);
+// Tapping a sport lights up all of its venues (Basketball, Football, Tennis and Special Games have more than one);
 // tapping a venue goes to that one pin. A link ending in #<sport> (e.g. #special-games, from the Games Schedule pop-up) points out that sport.
 (() => {
   const { $, esc, tba, slug, reduceMotion, pinMap, mapFailed, sportIcon } = EVRAA;
@@ -100,8 +100,8 @@
 
   // ---------- #sport from the Games Schedule ----------
   function showSport() {
-    const hash = location.hash.slice(1);
-    // Older links used #tennis before it was renamed Lawn Tennis
+    // Links saved while it was called Lawn Tennis (#lawn-tennis) still open Tennis
+    const hash = location.hash.slice(1) === 'lawn-tennis' ? 'tennis' : location.hash.slice(1);
     const i = SPORTS.findIndex(([sport]) => slug(sport) === hash || slug(sport).endsWith(`-${hash}`));
     if (i === -1) return;
     if (sportPins(i).length && window.L) { showPins(sportPins(i), i); return; }
