@@ -49,8 +49,20 @@ const SCHOOLS = [
 // Billeting assignments: who stays where. Delegation (as in DELEGATIONS, so "my delegation" can find its school, or any
 // other group such as the Regional Office), then the school's name exactly as in SCHOOLS. Add a line as each one is set.
 const BILLETS = [
-  ['Calbayog City', 'Oquendo National High School'],
   ['Regional Office', 'Calbayog City National High School'],
+  ['Baybay City', 'Trinidad Elementary School'],
+  ['Biliran', 'San Policarpo Elementary School'],
+  ['Borongan City', 'Oquendo Central School'],
+  ['Calbayog City', 'Oquendo National High School'],
+  ['Catbalogan City', 'Rafael Lentejas Memorial School of Fisheries'],
+  ['Eastern Samar', 'Calbayog City SPED Center'],
+  ['Leyte', 'Calbayog Pilot Central School'],
+  ['Maasin City', 'Trinidad National High School'],
+  ['Northern Samar', 'Bagacay Integrated School'],
+  ['Ormoc City', 'Calbayog East Central Elementary School'],
+  ['Samar', 'Carayman Elementary School'],
+  ['Southern Leyte', 'Tinambacan Elementary School'],
+  ['Tacloban City', 'San Policarpo National High School'],
 ];
 
 // Acknowledgement carousel on the Home page: name, logo file in evraa/images/Acknowledgement.
